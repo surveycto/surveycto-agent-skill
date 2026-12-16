@@ -187,7 +187,7 @@ You walk this list in order to produce the SurveyCTO `survey` worksheet: emit `b
 
 Each `begin_group` / `begin_repeat` marker has:
 
-- `labels` — resolved from the group's `<label ref="jr:itext(...)"/>` element. Becomes the SurveyCTO group's `label`.
+- `labels` comes from the group's `<label ref="jr:itext(...)"/>` element. Write the default and translated group or repeat labels as plain text, preserving `${field}` references.
 - `appearance` — typically `field-list` in CommCare for Vellum's "single-screen group" pattern; carry over.
 - `relevant` — looked up from the group's own `<bind nodeset="/data/group">` element. If set, this is the group-level skip-logic expression — emit it into the `relevance` column on the `begin group` / `begin repeat` row. SurveyCTO applies group-level relevance to every field inside the group automatically, matching CommCare's behavior.
 - `readonly` — same lookup; emit into `read only` on the marker row.
@@ -239,7 +239,7 @@ SurveyCTO uses the `media:image`, `media:audio`, `media:video` columns (with opt
 
 Convert each `jr://` URI by stripping the `jr://images/` (or `audio/`, `video/`) prefix to get the filename. Write the filename into the SurveyCTO `media:image` column (and language-suffixed variants if the source has per-language media). **Flag in the conversion report** that the user must attach the actual media files to the form on the SurveyCTO side at upload time — the converter cannot copy media files across platforms.
 
-If the source uses `<value form="markdown">` for rich-text labels, treat as a Markdown label: SurveyCTO doesn't render Markdown, so translate `**bold**`/`_italic_` to `<b>`/`<i>` per the rule in [`form-conversion.md`](form-conversion.md#html-and-markdown-in-labels).
+For `<value form="markdown">`, apply the [shared formatting rules](form-conversion.md#html-and-markdown-in-labels). Convert emphasis to HTML in supported field labels and use plain text for group and repeat labels.
 
 ## Expression rewrites
 

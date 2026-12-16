@@ -45,7 +45,7 @@ ODK and SurveyCTO use a few different column-header conventions:
 
 Everything else carries over without rename: `type`, `name`, `label`, `hint`, `constraint`, `constraint message`, `required`, `required message`, `appearance`, `calculation`, `choice_filter`, `default`, `read only`, `repeat_count`, `parameters`. (`parameters` is used by ODK for some types like `audit`/`background-audio`; SurveyCTO supports it as well.)
 
-**Hint cells are an exception** to the HTML-carryover rule from [`form-conversion.md`](form-conversion.md#html-and-markdown-in-labels) — SurveyCTO doesn't render HTML in hints. If the source uses HTML in hints, strip to plain text.
+Convert hints and all language variants of `begin group` and `begin repeat` labels to plain text. Apply the [shared formatting rules](form-conversion.md#html-and-markdown-in-labels) to the remaining cells.
 
 ## Expression rewrites
 

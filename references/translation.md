@@ -42,7 +42,7 @@ In the `survey` worksheet:
 - `hint` and `hint:Lang`
 - `constraint message` and `constraint message:Lang`
 - `required message` and `required message:Lang`
-- Group and repeat `label` cells (these appear as section headers)
+- On `begin group` and `begin repeat` rows, translate the visible label text and preserve `${field_name}` references. Write plain text in every target label cell, even when the source contains formatting.
 
 In the `choices` worksheet:
 
@@ -58,7 +58,7 @@ A confident-looking translation that quietly mangles one of these will break the
 
 - **Field references**: `${field_name}` and the field names inside. Translate the surrounding sentence; leave the token untouched.
 - **Expression syntax in any cell that contains an expression**: `if(...)`, `selected(...)`, `choice-label(...)`, `pulldata(...)`, `indexed-repeat(...)`, `date(...)`, `concat(...)`, `regex(...)`, comparison and arithmetic operators, `and`/`or`/`not()`. Most cells you translate won't contain these, but labels and messages occasionally embed `${field}` substitutions or escaped quoting that you must preserve.
-- **Markdown/inline HTML** that appears in a label: `<b>`, `<i>`, `<u>`, `<br>`, `**bold**` (rendered as literal by SurveyCTO, but if the source used it, preserve the markers). Translate the text *inside* the tags.
+- **Formatting in ordinary field and choice labels.** Preserve source tags such as `<b>`, `<i>`, `<u>`, and `<br>` while translating the visible text. Preserve any intentional literal markers such as `**bold**`.
 - **Choice `value` cells** and `list_name` cells in `choices`. These are stored codes, not display text. Same rule for field/group `name` cells in `survey`.
 - **`form_id`** in settings. Identifier, not display text.
 - **Appearance keywords** (`minimal`, `quick`, `field-list`, `search(...)`, `custom-<name>`, etc.) and any cell where they appear.
@@ -178,7 +178,7 @@ Run before exporting:
 - [ ] All `${...}` references in translated cells point to fields that exist and are spelled exactly as in the source.
 - [ ] No choice `value` or field/group `name` cells were modified.
 - [ ] Default-language content is in the **unsuffixed** base columns; the new language is in `:Lang`-suffixed columns. No `:English` (or other default-language) suffix has been introduced.
-- [ ] Markdown/HTML tags in source cells are present and unchanged in target cells.
+- [ ] Translated `begin group` and `begin repeat` labels contain plain text. Field and choice labels and messages that support formatting retain their source markup in translation.
 - [ ] Trailing whitespace and explicit line breaks in source cells are preserved where they look intentional.
 - [ ] Glossary terms used consistently across all translated cells.
 - [ ] No source-language fragments left untranslated inside target cells (unless deliberately preserved, e.g., proper nouns).

@@ -354,9 +354,9 @@ The primer must cover, comprehensively:
   one does and how to use it. Use a table.
 - Label, hint, note, constraint-message, and required-message formatting:
   SurveyCTO does not render Markdown in these strings. Tell agents to prefer
-  plain text; use simple inline HTML only when formatting is genuinely helpful;
-  never use full HTML documents; and note that hints should remain plain
-  because they are already client-styled helper text. Keep this aligned with
+  plain text and use simple inline HTML fragments only where supported. Keep hints
+  and all `begin group` and `begin repeat` labels plain in every language.
+  Keep this aligned with
   `references/xlsform.md#label-hint-and-message-formatting`.
 - All XLSForm field types SurveyCTO supports — text, integer, decimal,
   select_one, select_multiple, date/time/datetime, geopoint/geotrace/geoshape,

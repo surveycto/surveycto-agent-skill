@@ -271,7 +271,7 @@ Converting a form definition exported from another data collection platform — 
 - **Only write to rows that contain or will contain data.** Don't touch unused rows below your content; don't write empty strings or `None` to clear already-empty cells.
 - **Append new rows after existing data.** Do not assume a fixed starter-row count — the template ships with several pre-populated metadata and calculation rows (including hidden audit calculations and a `caseid` row), and an existing form may have any number of rows. With MCP, `add_row` appends automatically; you do not need to compute a row index, but you can derive one from `form_summary` (`counts.n_rows`, or the largest `excel_row` in `survey_preview_rows`) or by paging `xls_get_rows` if you need it. Without MCP, scan the workbook for the first row in `survey` (and `choices`) where `type`/`list_name` and the surrounding columns are all empty, and append there.
 - **Don't overwrite the `version` cell** in `settings` — it contains an auto-updating formula. (The MCP server's `export_xlsform` recalculates this for you.)
-- **Use plain labels by default.** SurveyCTO does not render Markdown in labels, hints, notes, or messages. Prefer plain text; use simple inline HTML only when it materially helps. See [Label, Hint, And Message Formatting](references/xlsform.md#label-hint-and-message-formatting).
+- **Use plain labels by default.** On `begin group` and `begin repeat` rows, use plain text in `label` and every `label:Language` column. SurveyCTO Collect does not render HTML tags in these headings. Question and note labels can use simple inline HTML for emphasis. Keep hints plain. SurveyCTO does not render Markdown in labels, hints, notes, or messages. See [Label, Hint, And Message Formatting](references/xlsform.md#label-hint-and-message-formatting).
 
 ### Editing workflow
 
@@ -311,7 +311,7 @@ After editing, verify:
 - [ ] Every choice list has at least one row with a `value` and `label`
 - [ ] `${fieldname}` references in expressions point to fields that exist
 - [ ] Expressions use SurveyCTO conventions (`=` not `==`, `index()` not `position()`, etc.)
-- [ ] Labels, hints, notes, and messages use plain text or simple inline HTML fragments, not Markdown
+- [ ] Every group and repeat heading is plain text in every language. Hints are plain text. Field labels, notes, and messages use plain text or supported inline HTML.
 - [ ] `settings` has `form_title` and `form_id`
 - [ ] Every `custom-<name>` appearance in the form has a corresponding `<name>.fieldplugin.zip` that the user will attach to the form
 - [ ] When handing the form back to the user, **explicitly remind them to attach every required `.fieldplugin.zip` in the SurveyCTO console at upload time.** The skill and MCP server only edit local files; they do not upload or attach anything for the user

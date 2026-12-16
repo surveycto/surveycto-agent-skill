@@ -215,7 +215,7 @@ Qualtrics organizes a survey as an ordered list of **blocks** (`Element=BL`) wit
 
 ### Blocks → groups
 
-Each Qualtrics block becomes an XLSForm `begin group` / `end group` pair with `appearance=field-list` (which renders the group as one screen, matching the Qualtrics default for blocks without page breaks). Block titles become the group `label`. Internal page breaks inside a block (a `PageBreak` entry in the block's `BlockElements` array) split the block into multiple sibling groups in the output, each with its own `field-list` appearance.
+Each Qualtrics block becomes an XLSForm `begin group` / `end group` pair with `appearance=field-list` (which renders the group as one screen, matching the Qualtrics default for blocks without page breaks). Use the plain text of each block title for the group `label`. Internal page breaks inside a block (a `PageBreak` entry in the block's `BlockElements` array) split the block into multiple sibling groups in the output, each with its own `field-list` appearance.
 
 ### Flow → relevance (with fidelity caveats)
 
@@ -253,9 +253,9 @@ If the user asked to carry over only one language, drop the others entirely and 
 
 ## HTML and Markdown in question text
 
-`QuestionText` and choice `Display` values are stored as raw HTML from Qualtrics' rich-text editor (`<p>`, `<span style="…">`, `<br>`, named entities, etc.). Apply the universal rule from [`form-conversion.md`](form-conversion.md#html-and-markdown-in-labels): carry HTML over largely intact (SurveyCTO renders HTML in labels/notes/messages at collection time), strip JavaScript (`<script>` blocks, `on*=` event handlers, `javascript:` URIs), strip `<html>/<head>/<body>` document wrappers, and reduce hints to plain text.
+`QuestionText` and choice `Display` values are stored as raw HTML from Qualtrics' rich-text editor (`<p>`, `<span style="…">`, `<br>`, named entities, etc.). Apply the [shared formatting rules](form-conversion.md#html-and-markdown-in-labels). Preserve supported formatting in question and choice labels, removing JavaScript and document wrappers. When question text becomes the label of a `begin group` or `begin repeat` row, use plain text in every language. Keep hints plain too.
 
-Qualtrics surveys frequently use `<p>` for paragraphs and `<span style="font-weight: bold">` instead of `<b>`. Both render. If you want to normalize for cleaner XLSForm cells, convert `<span style="font-weight: bold">…</span>` to `<b>…</b>` and unwrap `<p>` (replacing closing `</p>` with `<br><br>`) — but this is cosmetic, not required.
+Qualtrics surveys frequently use `<p>` for paragraphs and `<span style="font-weight: bold">` instead of `<b>`. Both render in supported field labels. To normalize those cells, you can convert `<span style="font-weight: bold">…</span>` to `<b>…</b>` and unwrap `<p>`, replacing each closing `</p>` with `<br><br>`.
 
 **Inline images** (`<img src="…">`): Qualtrics often references images by URL into the Qualtrics media library. Those URLs won't resolve from a SurveyCTO form. Strip the `<img>` and flag in the conversion report; the user must download the image, attach it to the form, and add a `media:image` cell or an `<img src="filename.png">` with the attached filename.
 

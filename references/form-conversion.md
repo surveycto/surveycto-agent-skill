@@ -185,16 +185,15 @@ Most platforms support a choice that opens a free-text follow-up ("Other, please
 
 ### HTML and Markdown in labels
 
-Source platforms with rich-text editors (Qualtrics, REDCap, some Kobo/ODK forms) embed HTML in labels: `<p>`, `<span style="…">`, `<br>`, `&nbsp;`, named entities. **SurveyCTO supports HTML in labels, notes, constraint messages, and required messages when the form is rendered in web, Android, and iOS clients** — the raw HTML you see in the form designer or the XLSForm file is what enumerators and respondents see formatted at collection time. Carry source HTML over largely intact.
+Source platforms with rich-text editors (Qualtrics, REDCap, some Kobo/ODK forms) embed HTML in labels. Choose the output formatting by the destination row and column.
 
-The conversion rule:
-
-- **Preserve HTML in labels, notes, and message text.** `<b>`, `<i>`, `<u>`, `<br>`, `<p>`, `<span>`, `<div>`, `<ul>/<ol>/<li>`, `<a href="…">`, inline `style` attributes, and `&nbsp;`/`&amp;`/`&lt;`/`&gt;`/`&quot;` entities all render in SurveyCTO clients. Don't strip them.
+- **Use plain text for `begin group` and `begin repeat` labels.** In `label` and every `label:Language`, keep the visible text and `${field}` references. Remove HTML tags and Markdown formatting, decode entities, and retain word breaks across paragraphs and `<br>` tags. For example, `<b>Member</b><br>${member_name}` becomes `Member ${member_name}`.
+- **Preserve HTML in ordinary field labels, choice labels, notes, constraint messages, and required messages.** `<b>`, `<i>`, `<u>`, `<br>`, `<p>`, `<span>`, `<div>`, `<ul>/<ol>/<li>`, `<a href="…">`, inline `style` attributes, and `&nbsp;`/`&amp;`/`&lt;`/`&gt;`/`&quot;` entities all render in SurveyCTO clients. Don't strip them.
 - **Strip JavaScript.** SurveyCTO does **not** execute JavaScript in labels. Remove `<script>…</script>` blocks entirely, and strip JS event-handler attributes (`onclick`, `onload`, `onerror`, `onmouseover`, and any other `on*=` attribute). Strip `javascript:` URIs from `href` attributes. If the source label had behavior that depended on the stripped JavaScript, flag it in the conversion report; the user may want a [field plug-in](field-plugins.md) instead.
 - **Strip document-level wrappers.** `<html>`, `<head>`, `<body>` shouldn't appear inside a label cell; if they do, unwrap them and keep the inner content.
-- **Hints are the exception**: per [`xlsform.md`](xlsform.md), the `hint` column does **not** render HTML. For hint cells, strip all tags down to plain text and replace named entities (`&nbsp;` → space, `&amp;` → `&`, etc.). Collapse whitespace.
+- **Keep hints plain.** SurveyCTO does not render HTML in the `hint` column. For hint cells, strip all tags down to plain text and replace named entities (`&nbsp;` → space, `&amp;` → `&`, etc.). Collapse whitespace.
 - **Inline images** (`<img src="…">`) need attention. SurveyCTO renders inline images in two ways: (a) the `media:image` column (and an attached image file) shows an image alongside the label, and (b) an `<img>` tag with a same-form attachment filename in `src` can also work in some clients. A remote `src` URL won't be reliable offline. Prefer the `media:image` route — emit the label with the `<img>` stripped, add a `media:image` reference if you can resolve the filename, and flag in the report so the user attaches the image at upload time.
-- **Markdown is not rendered.** If the source uses Markdown markers (`**bold**`, `_italic_`, `# heading`), translate to the SurveyCTO HTML equivalents (`<b>`, `<i>`, etc.) rather than preserving the Markdown markers — SurveyCTO will display them literally.
+- **Convert Markdown formatting to HTML only in cells that support HTML.** For example, convert `**bold**` or `_italic_` to `<b>` or `<i>` in an ordinary question label.
 
 See [Label, Hint, And Message Formatting](xlsform.md#label-hint-and-message-formatting) for the canonical SurveyCTO-side rules.
 
@@ -308,8 +307,8 @@ Run this in addition to the standard XLSForm validation checklist in [`SKILL.md`
 - [ ] Unused user-facing starter content and unused example choice lists were removed or explicitly justified in the report — especially the template `yesno` choice list when the source uses a different yes/no list. Standard metadata / audit rows may remain by default; the `caseid` row should be kept, removed, or reported based on whether case management is in scope.
 - [ ] Multi-language forms have the default language in the unsuffixed column and additional languages in suffixed columns (not vice versa).
 - [ ] `form_id` and `form_title` reflect the source survey (or the user's preferred names) and were set via `change_setting`, not by writing into the `settings` worksheet directly.
-- [ ] HTML in labels, notes, and message text is carried over (SurveyCTO renders HTML in those at collection time); `<script>` blocks, `on*=` event handlers, and `javascript:` URIs have been stripped; Markdown markers in the source have been translated to HTML equivalents.
-- [ ] Hint cells contain plain text only (SurveyCTO does not render HTML in hints).
+- [ ] Supported field and choice labels, notes, and message text retain their formatting. Markdown formatting has been converted to HTML in those cells. `<script>` blocks, `on*=` event handlers, and `javascript:` URIs have been stripped.
+- [ ] Hints and all `begin group` and `begin repeat` labels contain plain text in every language.
 - [ ] Inline images in source labels are either resolved to `media:image` attachments or flagged in the report as media-attachment TODOs.
 - [ ] The conversion report is saved alongside the output `.xlsx` and was linked in the chat hand-off summary.
 - [ ] The user has been reminded that the output is a starting draft, not a finished form.
